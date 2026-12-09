@@ -4,6 +4,7 @@ import cors, { type CorsOptions } from 'cors';
 import dotenv from 'dotenv';
 import connectDB from './config/db';
 import routerProjects from './routers/projectsRoutes';
+import routerUsers from './routers/usersRoutes';
 
 dotenv.config()
 
@@ -27,6 +28,7 @@ app.use(cors(corsConfig))
 
 app.use(morgan('dev'))
 
+app.use('/api/users', routerUsers)
 app.use('/api/projects', routerProjects)
 
 export default app
