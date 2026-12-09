@@ -41,4 +41,12 @@ router.post('/login',
     UserController.login
 )
 
+router.post('/send-code',
+    body('email')
+        .notEmpty().withMessage('Ingresa un e-mail')
+        .isEmail().withMessage('Este e-mail es inválido'),
+    validateInputHandle,
+    UserController.sendToken
+)
+
 export default router;

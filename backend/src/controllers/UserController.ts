@@ -71,6 +71,36 @@ class UserController {
             res.status(500).json({ msg: 'Hubo un error' })
         }
     }
+    static sendToken = async (req: Request, res: Response) => {
+        try {
+
+            // Buscar usuario por email
+            const {email} = req.body;
+            const user = await User.findOne({email});
+
+            // Si no se encuentra el usuario
+            if (!user) {
+                return res.status(404).json({msg: 'Este usuario no está registrado'})
+            }
+
+            // Si el usuario ya está confirmado
+            if (user.confirmed) {
+                return res.status(404).json({msg: 'Este usuario ya se encuentra confirmado'})
+            }
+
+            // Creamos el token
+            const token = new Token();
+            token.token = generateToken();
+            token.user = user._id;
+            // Enviamos el email
+            await Email.emailConfirmation({user, token: token.token});
+            // Guardamos el token
+            await token.save();
+            res.status(200).json({msg: 'Código enviado, revisa tu e-mail'})
+        } catch (error) {
+            res.status(500).json({ msg: 'Hubo un error' })
+        }
+    }
 }
 
 export default UserController
