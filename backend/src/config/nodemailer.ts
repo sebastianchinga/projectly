@@ -1,11 +1,14 @@
 import nodemailer from "nodemailer";
+import dotenv from 'dotenv';
+
+dotenv.config()
 
 const config = {
-    host: "sandbox.smtp.mailtrap.io",
-    port: 2525,
+    host: process.env.SMTP_HOST,
+    port: +process.env.SMTP_PORT,
     auth: {
-        user: "c54f8002fe694d",
-        pass: "4c4e7b38e8f3ff"
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS
     }
 }
 
