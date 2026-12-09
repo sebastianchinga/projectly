@@ -1,7 +1,8 @@
 import { Request, Response } from "express"
+import bcrypt from 'bcrypt'
 import User from "../models/User.model"
 import Token from "../models/Token.model";
-import { generateToken, hashearPassword } from "../utils";
+import { generateToken, hashearPassword, verifyPassword } from "../utils";
 import Email from "../emails/Email";
 
 class UserController {
@@ -34,23 +35,38 @@ class UserController {
     static confirmAccount = async (req: Request, res: Response) => {
         try {
             const { token } = req.body;
-            const tokenExist = await Token.findOne({token});
+            const tokenExist = await Token.findOne({ token });
 
             if (!tokenExist) {
-                return res.status(401).json({msg: 'Este token es inválido, solicita otro código de confirmación'})
+                return res.status(401).json({ msg: 'Este token es inválido, solicita otro código de confirmación' })
             }
 
             const user = await User.findById(tokenExist.user)
             user.confirmed = true
             await Promise.allSettled([user.save(), tokenExist.deleteOne()]);
-            res.status(200).json({msg: 'Cuenta confirmada'})
+            res.status(200).json({ msg: 'Cuenta confirmada' })
         } catch (error) {
             res.status(500).json({ msg: 'Hubo un error' })
         }
     }
     static login = async (req: Request, res: Response) => {
         try {
+            const { email, password } = req.body;
+            const user = await User.findOne({ email });
 
+            if (!user) {
+                return res.status(404).json({ msg: 'Este usuario no se encuentra registrado' })
+            }
+
+            if (!user.confirmed) {
+                return res.status(404).json({ msg: 'Confirma tu cuenta' })
+            }
+
+            const isPasswordCorrect = await verifyPassword(password, user.password)
+            if (!isPasswordCorrect) {
+                return res.status(404).json({ msg: 'Password incorrecto' })
+            }
+            res.status(200).json({ msg: 'Logueado' })
         } catch (error) {
             res.status(500).json({ msg: 'Hubo un error' })
         }

@@ -31,4 +31,14 @@ router.post('/confirm-account',
     UserController.confirmAccount
 )
 
+router.post('/login',
+    body('email')
+        .notEmpty().withMessage('El campo email no debe ir vacío')
+        .isEmail().withMessage('El email es inválido'),
+    body('password')
+        .notEmpty().withMessage('El campo password no debe ir vacío'),
+    validateInputHandle,
+    UserController.login
+)
+
 export default router;
