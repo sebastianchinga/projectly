@@ -1,7 +1,7 @@
 import { Request, Response } from "express"
 import User from "../models/User.model"
 import Token from "../models/Token.model";
-import { generateToken } from "../utils";
+import { generateToken, hashearPassword } from "../utils";
 import Email from "../emails/Email";
 
 class UserController {
@@ -15,9 +15,14 @@ class UserController {
 
             const user = new User(req.body);
             const token = new Token();
+            // Generar token
             token.token = generateToken();
             token.user = user._id;
 
+            // Hashear password
+            user.password = await hashearPassword(password)
+
+            // Enviar e-mail
             await Email.emailConfirmation({ user, token: token.token })
 
             await Promise.allSettled([user.save(), token.save()])
