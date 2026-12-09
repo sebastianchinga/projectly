@@ -25,4 +25,10 @@ router.post('/create-account',
     UserController.createAccount
 )
 
+router.post('/confirm-account',
+    body('token').notEmpty().withMessage('Agrega un token'),
+    validateInputHandle,
+    UserController.confirmAccount
+)
+
 export default router;

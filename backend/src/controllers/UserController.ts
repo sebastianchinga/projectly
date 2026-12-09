@@ -8,9 +8,9 @@ class UserController {
     static createAccount = async (req: Request, res: Response) => {
         try {
             const { email, password } = req.body;
-            const userExist = await User.findOne({email});
+            const userExist = await User.findOne({ email });
             if (userExist) {
-                return res.status(401).json({msg: 'Este usuario ya se encuentra registrado'})
+                return res.status(401).json({ msg: 'Este usuario ya se encuentra registrado' })
             }
 
             const user = new User(req.body);
@@ -18,17 +18,27 @@ class UserController {
             token.token = generateToken();
             token.user = user._id;
 
-            await Email.emailConfirmation({user, token: token.token})
+            await Email.emailConfirmation({ user, token: token.token })
 
             await Promise.allSettled([user.save(), token.save()])
-            res.status(200).json({msg: 'Hemos enviado en email con tu codigo de confirmación'})
+            res.status(200).json({ msg: 'Hemos enviado en email con tu codigo de confirmación' })
         } catch (error) {
             res.status(500).json({ msg: 'Hubo un error' })
         }
     }
     static confirmAccount = async (req: Request, res: Response) => {
         try {
+            const { token } = req.body;
+            const tokenExist = await Token.findOne({token});
 
+            if (!tokenExist) {
+                return res.status(401).json({msg: 'Este token es inválido, solicita otro código de confirmación'})
+            }
+
+            const user = await User.findById(tokenExist.user)
+            user.confirmed = true
+            await Promise.allSettled([user.save(), tokenExist.deleteOne()]);
+            res.status(200).json({msg: 'Cuenta confirmada'})
         } catch (error) {
             res.status(500).json({ msg: 'Hubo un error' })
         }
